@@ -1,5 +1,3 @@
-
-
 String _digits(int value, int length) {
   String ret = '$value';
   if (ret.length < length) {

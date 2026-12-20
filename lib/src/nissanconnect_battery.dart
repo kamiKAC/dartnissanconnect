@@ -8,46 +8,97 @@ class NissanConnectBattery {
   late ChargingSpeed chargingSpeed;
   bool isConnected = false;
   bool isCharging = false;
-  late String batteryPercentage;
+  late int batteryPercentage;
+  late String batteryPercentageText;
   late String cruisingRangeAcOffKm;
   late String cruisingRangeAcOffMiles;
   late String cruisingRangeAcOnKm;
   late String cruisingRangeAcOnMiles;
 
-  late Duration timeToFullSlow;
-  late Duration timeToFullNormal;
-  late Duration timeToFullFast;
+  Duration? timeToFullSlow;
+  Duration? timeToFullNormal;
+  Duration? timeToFullFast;
   String? chargingkWLevelText;
   String? chargingRemainingText;
 
-  NissanConnectBattery(Map params) {
+  NissanConnectBattery.ariya(Map params) {
     UnitCalculator unitCalculator = UnitCalculator();
 
     var recs = params['data']['attributes'];
+
     // For reasons unknown the lastUpdateTime sometimes includes
     // seconds and sometimes not
     try {
-      this.dateTime = DateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'")
-          .parse(recs['lastUpdateTime'], true)
-          .toLocal();
+      this.dateTime = DateFormat(
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+      ).parse(recs['lastUpdateTime'], true).toLocal();
     } catch (e) {
-      this.dateTime = DateFormat("yyyy-MM-dd'T'HH:mm'Z'")
-          .parse(recs['lastUpdateTime'], true)
-          .toLocal();
+      this.dateTime = DateFormat(
+        "yyyy-MM-dd'T'HH:mm'Z'",
+      ).parse(recs['lastUpdateTime'], true).toLocal();
+    }
+    this.chargingSpeed = ChargingSpeed.NONE;
+    this.isConnected = recs['plugStatus'] != 0;
+    this.isCharging = isConnected && recs['chargeStatus'] > 0;
+    this.batteryPercentage = recs['batteryLevel'];
+    this.batteryPercentageText =
+        NumberFormat('0.0').format(recs['batteryLevel']).toString() + '%';
+    this.cruisingRangeAcOffKm =
+        unitCalculator.toKilometersPretty(recs['batteryAutonomy'].toDouble()) +
+        ' km';
+    this.cruisingRangeAcOffMiles =
+        unitCalculator.toMilesPretty(recs['batteryAutonomy'].toDouble()) +
+        ' mi';
+    this.cruisingRangeAcOnKm =
+        unitCalculator.toKilometersPretty(recs['batteryAutonomy'].toDouble()) +
+        ' km';
+    this.cruisingRangeAcOnMiles =
+        unitCalculator.toMilesPretty(recs['batteryAutonomy'].toDouble()) +
+        ' mi';
+    this.timeToFullFast = Duration(minutes: recs['chargingRemainingTime']);
+    switch (this.chargingSpeed) {
+      case ChargingSpeed.SLOW:
+      case ChargingSpeed.NORMAL:
+      case ChargingSpeed.FAST:
+      case ChargingSpeed.FASTEST:
+      case ChargingSpeed.NONE:
+        chargingkWLevelText = 'charging';
+        chargingRemainingText =
+            '${timeToFullFast!.inHours} hrs ${timeToFullFast!.inMinutes % 60} mins';
+        break;
+    }
+  }
+
+  NissanConnectBattery.leaf(Map params) {
+    UnitCalculator unitCalculator = UnitCalculator();
+
+    var recs = params['data']['attributes'];
+
+    // For reasons unknown the lastUpdateTime sometimes includes
+    // seconds and sometimes not
+    try {
+      this.dateTime = DateFormat(
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+      ).parse(recs['lastUpdateTime'], true).toLocal();
+    } catch (e) {
+      this.dateTime = DateFormat(
+        "yyyy-MM-dd'T'HH:mm'Z'",
+      ).parse(recs['lastUpdateTime'], true).toLocal();
     }
     this.chargingSpeed = ChargingSpeed.values[recs['chargePower'] ?? 0];
     this.isConnected = recs['plugStatus'] != 0;
     this.isCharging = recs['chargeStatus'] != 0;
-    this.batteryPercentage =
+    this.batteryPercentage = recs['batteryLevel'];
+    this.batteryPercentageText =
         NumberFormat('0.0').format(recs['batteryLevel']).toString() + '%';
     this.cruisingRangeAcOffKm =
         unitCalculator.toKilometersPretty(recs['rangeHvacOff'].toDouble()) +
-            ' km';
+        ' km';
     this.cruisingRangeAcOffMiles =
         unitCalculator.toMilesPretty(recs['rangeHvacOff'].toDouble()) + ' mi';
     this.cruisingRangeAcOnKm =
         unitCalculator.toKilometersPretty(recs['rangeHvacOn'].toDouble()) +
-            ' km';
+        ' km';
     this.cruisingRangeAcOnMiles =
         unitCalculator.toMilesPretty(recs['rangeHvacOn'].toDouble()) + ' mi';
     this.timeToFullSlow = Duration(minutes: recs['timeRequiredToFullSlow']);
@@ -59,17 +110,18 @@ class NissanConnectBattery {
       case ChargingSpeed.SLOW:
         chargingkWLevelText = 'slow charging';
         chargingRemainingText =
-            '${timeToFullSlow.inHours} hrs ${timeToFullSlow.inMinutes % 60} mins';
+            '${timeToFullSlow!.inHours} hrs ${timeToFullSlow!.inMinutes % 60} mins';
         break;
       case ChargingSpeed.NORMAL:
         chargingkWLevelText = 'normal charging';
         chargingRemainingText =
-            '${timeToFullNormal.inHours} hrs ${timeToFullNormal.inMinutes % 60} mins';
+            '${timeToFullNormal!.inHours} hrs ${timeToFullNormal!.inMinutes % 60} mins';
         break;
       case ChargingSpeed.FAST:
+      case ChargingSpeed.FASTEST:
         chargingkWLevelText = 'fast charging';
         chargingRemainingText =
-            '${timeToFullFast.inHours} hrs ${timeToFullFast.inMinutes % 60} mins';
+            '${timeToFullFast!.inHours} hrs ${timeToFullFast!.inMinutes % 60} mins';
         break;
     }
   }
