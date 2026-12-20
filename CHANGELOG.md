@@ -1,5 +1,17 @@
 # Changelog (sensor-freak)
 
+## [1.1.0](https://github.com/kamiKAC/dartnissanconnect/compare/v1.0.5...v1.1.0) (2026-12-20)
+
+
+### Features
+
+* **mynissan compat:** auth and tokens ([d137908](https://github.com/kamiKAC/dartnissanconnect/commit/d1379085bd0a60207fc63127beeb61dd33c50507))
+* **mynissan compat:** first go at compatibility ([781f6fa](https://github.com/kamiKAC/dartnissanconnect/commit/781f6fa50ed05636e988d7255148b5a9bd2559e1))
+* **mynissan compat:** first go at compatibility ([fa8c103](https://github.com/kamiKAC/dartnissanconnect/commit/fa8c103556892e985292f977369110748837e04c))
+* **mynissan compat:** my nissan settings ([86fca0c](https://github.com/kamiKAC/dartnissanconnect/commit/86fca0c557c0080678e6a078cd9769fb2eba86ab))
+* **mynissan compat:** pkce impl ([146940e](https://github.com/kamiKAC/dartnissanconnect/commit/146940eb96f5f639d0d9217e823d3502a2c80eea))
+* **sign in:** use v5 cars endpoint ([5e34e8c](https://github.com/kamiKAC/dartnissanconnect/commit/5e34e8c573d34dc4d3d48e63052f015f99080d2d))
+
 ## 1.0.5 (2024-05-20)
 
 
